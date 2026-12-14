@@ -42,7 +42,7 @@ sudo apt install python3 python3-pip python3-venv nodejs npm openjdk-17-jdk buil
 ```
 
 ## Windows 10 build 19041 notes
-Older Windows 10 installations may need the current WSL 2 Linux kernel update package and a restart. If WSL reports a missing kernel component, update the WSL 2 kernel using Microsoft's official WSL documentation, restart, and run the installer again. LinMint cannot bypass firmware virtualization or Windows feature requirements.
+The installer attempts to install Microsoft's WSL 2 kernel update automatically when it is missing. A Windows restart may still be required after enabling Windows features. If setup still reports a missing kernel component, use Microsoft's official WSL documentation to update it, restart, and run the installer again. LinMint cannot bypass firmware virtualization or Windows feature requirements.
 
 ## Build and publish
 Use **Actions → Build and publish LinMint → Run workflow** on the `main` branch to build and publish the first GitHub Release (`v0.1.0`). The workflow creates a Release containing `LinMint-Setup.exe` and `LinMint-rootfs-amd64.tar.gz`. Later version tags such as `v0.1.1` publish versioned releases. Git is not required on the Windows target PC.
