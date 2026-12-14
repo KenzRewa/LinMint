@@ -1,0 +1,100 @@
+name: Build and publish LinMint
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths:
+      - 'installer/**'
+      - '.github/workflows/build-linmint.yml'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rootfs:
+    name: Build minimal Debian root filesystem
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build root filesystem
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debootstrap
+          sudo debootstrap --arch=amd64 --variant=minbase stable rootfs https://deb.debian.org/debian
+          sudo mkdir -p rootfs/usr/local/sbin rootfs/etc
+          sudo tee rootfs/etc/wsl.conf >/dev/null <<'EOF'
+          [boot]
+          systemd=false
+          [user]
+          default=root
+          EOF
+          sudo tee rootfs/usr/local/sbin/linmint-first-run >/dev/null <<'EOF'
+          #!/bin/bash
+          set -e
+          if id linmint >/dev/null 2>&1; then
+            echo "LinMint user already exists."
+          else
+            echo "Create your LinMint Linux user."
+            read -r -p "New username: " LM_USER
+            if [[ ! "$LM_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+              echo "Invalid username. Use lowercase letters, digits, underscore or hyphen." >&2
+              exit 1
+            fi
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y sudo adduser ca-certificates
+            adduser --gecos "" "$LM_USER"
+            usermod -aG sudo "$LM_USER"
+            sed -i "s/^default=root/default=$LM_USER/" /etc/wsl.conf
+          fi
+          echo
+          echo "LinMint base is ready. Install optional developer tools with:"
+          echo "sudo apt update && sudo apt install python3 python3-pip python3-venv nodejs npm openjdk-17-jdk build-essential git curl wget nano"
+          EOF
+          sudo chmod 755 rootfs/usr/local/sbin/linmint-first-run
+          sudo tar --numeric-owner -czf LinMint-rootfs-amd64.tar.gz -C rootfs .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinMint-rootfs
+          path: LinMint-rootfs-amd64.tar.gz
+          if-no-files-found: error
+
+  windows-installer:
+    name: Compile Windows EXE
+    needs: rootfs
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: LinMint-rootfs
+          path: dist
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Validate PowerShell and compile installer
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'installer/Install-LinMint.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List; exit 1 }
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $compiler = Join-Path $programFilesX86 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          & $compiler "installer/LinMint.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup build failed." }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinMint-Windows-Installer
+          path: dist/LinMint-Setup.exe
+          if-no-files-found: error
+      - name: Publish GitHub Release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/LinMint-Setup.exe
+            dist/LinMint-rootfs-amd64.tar.gz
+          generate_release_notes: true
