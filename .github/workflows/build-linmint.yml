@@ -50,7 +50,7 @@ jobs:
           fi
           echo
           echo "LinMint base is ready. Install optional developer tools with:"
-          echo "sudo apt update && sudo apt install python3 python3-pip python3-venv nodejs npm openjdk-17-jdk build-essential git curl wget nano"
+          echo "sudo apt update && sudo apt install python3 python3-pip python3-venv nodejs npm default-jdk build-essential git curl wget nano"
           EOF
           sudo chmod 755 rootfs/usr/local/sbin/linmint-first-run
           sudo tar --numeric-owner -czf LinMint-rootfs-amd64.tar.gz -C rootfs .
