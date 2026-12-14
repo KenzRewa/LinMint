@@ -45,7 +45,7 @@ sudo apt install python3 python3-pip python3-venv nodejs npm openjdk-17-jdk buil
 Older Windows 10 installations may need the current WSL 2 Linux kernel update package and a restart. If WSL reports a missing kernel component, update the WSL 2 kernel using Microsoft's official WSL documentation, restart, and run the installer again. LinMint cannot bypass firmware virtualization or Windows feature requirements.
 
 ## Build and publish
-Push a version tag such as `v0.1.0`, or use **Actions → Build and publish LinMint → Run workflow** to create test artifacts. A tag build creates a GitHub Release containing the EXE and rootfs archive. Git is not required on the Windows target PC.
+Use **Actions → Build and publish LinMint → Run workflow** on the `main` branch to build and publish the first GitHub Release (`v0.1.0`). The workflow creates a Release containing `LinMint-Setup.exe` and `LinMint-rootfs-amd64.tar.gz`. Later version tags such as `v0.1.1` publish versioned releases. Git is not required on the Windows target PC.
 
 ## Scope and status
 LinMint currently targets **x86_64 Windows with WSL 2**. It is a Linux userspace environment, not a standalone kernel, Android APK, bootable ISO, or full desktop replacement. A release is ready only after its Actions run succeeds and the installer is tested on Windows 10 build 19041.
