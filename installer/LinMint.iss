@@ -25,4 +25,4 @@ Name: "{group}\LinMint Setup"; Filename: "powershell.exe"; Parameters: "-NoProfi
 Name: "{group}\LinMint Terminal"; Filename: "{sys}\wsl.exe"; Parameters: "-d LinMint"
 
 [Run]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-LinMint.ps1"""; Description: "Install LinMint Linux environment"; Flags: postinstall runascurrentuser waituntilterminated
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-LinMint.ps1"""; Description: "Install LinMint Linux environment"; Flags: postinstall waituntilterminated
