@@ -1,0 +1,15 @@
+{
+  "name": "linmint-account-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first LinMint account and terminal authentication service",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check cli.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0"
+  }
+}
