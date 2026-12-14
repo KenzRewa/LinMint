@@ -1,60 +1,54 @@
-# LinMint WSL
+# LinMint — Linux Milyzer Thunder
 
 ![LinMint logo](assets/linmint-logo.svg)
 
-**Fresh. Open. Stable.** — Ubuntu-powered developer environment inside Windows Subsystem for Linux 2.
+**Linux Milyzer Thunder** is a lightweight Debian-based Linux environment installed on Windows through WSL 2. It is a distinct LinMint distribution/root filesystem, not Ubuntu with a renamed prompt.
 
-> LinMint WSL does not replace Windows. It installs development tools inside an Ubuntu WSL distribution. LinMint Desktop is a separate bootable Linux OS project.
+> LinMint is not a replacement Windows operating system. The Windows installer imports a minimal Debian root filesystem as a WSL distribution named **LinMint**. Windows remains unchanged.
 
-## Included developer tools
-- Python 3, pip and venv: python, python3, pip
-- OpenJDK 17: java, javac
-- C and C++ compiler toolchain: gcc, g++, make, cmake
-- Node.js and npm: node, npm
-- Git, curl, wget, zip/unzip and nano
+## Target
+- Windows 10 x64 build **19041 or newer**, or Windows 11 x64.
+- Firmware virtualization enabled.
+- Internet access and administrator permission.
+- 4 GB RAM minimum; more is recommended.
 
-The installer uses Ubuntu APT repositories. Exact package versions depend on the Ubuntu release and enabled repositories. Node.js is installed from the Ubuntu repository; this prioritizes a simple setup over always having the newest Node release.
+## What the installer does
+1. Checks 64-bit Windows and build 19041+.
+2. Enables Windows Subsystem for Linux and Virtual Machine Platform if needed.
+3. Downloads the LinMint minimal Debian root filesystem from the project's GitHub Release.
+4. Imports it as a WSL 2 distribution named **LinMint**.
+5. Starts first-run setup to create your Linux user.
 
-## Requirements
-- 64-bit Windows 10 build 19041+ or Windows 11.
-- CPU virtualization enabled; WSL 2 supported by the Windows edition.
-- Internet access and administrator rights for initial WSL setup.
-- 4 GB RAM: suitable for basic development; large builds and local AI models may be slow.
+It does **not** install Ubuntu, repartition disks, replace Windows, or change the Windows bootloader.
+
+## Download
+Open [GitHub Releases](https://github.com/KenzRewa/LinMint/releases). Download `LinMint-Setup.exe`. The installer also downloads `LinMint-rootfs-amd64.tar.gz` from the same latest release. If no release exists yet, the installer is not published.
 
 ## Install
-1. Enable WSL 2 and install Ubuntu. From Windows CMD or PowerShell, use: wsl --install -d Ubuntu
-2. Open Ubuntu from the Start menu and finish its first-run username/password setup.
-3. In the Ubuntu terminal, run:
+1. Run `LinMint-Setup.exe` as Administrator.
+2. If Windows requests a restart after enabling WSL features, restart and run the installer again.
+3. Complete the Linux username and password prompts.
+4. Open LinMint from CMD or PowerShell:
+
+```powershell
+wsl -d LinMint
+```
+
+Install developer tools when needed:
 
 ```bash
 sudo apt update
-sudo apt install -y curl ca-certificates
-curl -fsSL https://raw.githubusercontent.com/KenzRewa/LinMint/main/scripts/install-linmint.sh | bash
+sudo apt install python3 python3-pip python3-venv nodejs npm openjdk-17-jdk build-essential git curl wget nano
 ```
 
-4. Verify the tools:
+## Windows 10 build 19041 notes
+Older Windows 10 installations may need the current WSL 2 Linux kernel update package and a restart. If WSL reports a missing kernel component, update the WSL 2 kernel using Microsoft's official WSL documentation, restart, and run the installer again. LinMint cannot bypass firmware virtualization or Windows feature requirements.
 
-```bash
-python --version
-pip --version
-java -version
-javac -version
-gcc --version
-g++ --version
-node --version
-npm --version
-```
+## Build and publish
+Push a version tag such as `v0.1.0`, or use **Actions → Build and publish LinMint → Run workflow** to create test artifacts. A tag build creates a GitHub Release containing the EXE and rootfs archive. Git is not required on the Windows target PC.
 
-No custom linmint command is required. Use the normal Linux and language-tool commands directly.
+## Scope and status
+LinMint currently targets **x86_64 Windows with WSL 2**. It is a Linux userspace environment, not a standalone kernel, Android APK, bootable ISO, or full desktop replacement. A release is ready only after its Actions run succeeds and the installer is tested on Windows 10 build 19041.
 
-## Optional local AI
-Ollama can be installed separately, but local model downloads use substantial disk space and RAM. On a 4 GB computer, start with a very small quantized model and expect limited performance. Do not expose Ollama's local API port publicly without authentication and network controls.
-
-## Windows installer source
-The Inno Setup and PowerShell files help enable WSL and prepare the Windows side. The EXE build must complete successfully in GitHub Actions before a downloadable installer is available. The current Windows helper does not silently install Ubuntu or Linux development packages; complete Ubuntu first-run setup and run the command above.
-
-## Safety and scope
-- LinMint WSL does not repartition disks, change the Windows bootloader, or replace Windows.
-- Package installation requires internet access and uses sudo inside Ubuntu.
-- Review scripts before piping remote content into Bash.
-- This is an early development build, not a signed production installer.
+## License
+See [LICENSE](LICENSE) when available.
