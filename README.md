@@ -1,5 +1,7 @@
 # LinMint WSL
 
+![LinMint logo](assets/linmint-logo.svg)
+
 **Fresh. Open. Stable.** — Ubuntu-powered Linux environment inside Windows Subsystem for Linux 2.
 
 > LinMint WSL does not replace Windows. It installs an Ubuntu distribution inside WSL 2. The separate LinMint Desktop project will provide a bootable Linux OS.
@@ -55,7 +57,7 @@ export LINMINT_AI_BASE_URL="https://your-provider.example/v1"
 export LINMINT_AI_API_KEY="your-key"
 export LINMINT_AI_MODEL="your-model"
 ```
-Then run `linmint ai cloud`. Never commit API keys, and check your provider's pricing and privacy policy.
+Then run `linmint ai cloud "Explain Linux permissions"`. This sends the prompt to the configured compatible provider. Never commit API keys, and check your provider's pricing and privacy policy.
 
 ## Build the Windows EXE
 The GitHub Actions workflow builds the Inno Setup installer on Windows and uploads the EXE as an artifact. To build locally, install Inno Setup 6 and run:
