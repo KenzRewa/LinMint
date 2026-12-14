@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">LinMint</title><desc id="desc">Blue and green bird with leaf motif and LinMint wordmark</desc>
+<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0876c9"/><stop offset="1" stop-color="#123c83"/></linearGradient><linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8eea9c"/><stop offset="1" stop-color="#22b95d"/></linearGradient></defs>
+<rect width="640" height="240" rx="24" fill="#171d25"/>
+<g transform="translate(35 20)">
+<path d="M54 27 C93 39 96 78 75 119 C62 145 75 170 109 170 C158 170 205 129 221 78 C231 47 213 26 194 25 C168 23 153 47 160 74 C166 96 186 100 201 87 C187 124 151 154 111 158 C67 163 41 135 48 103 C56 70 68 45 54 27Z" fill="url(#blue)"/>
+<path d="M164 33 C186 6 230 7 250 34 C264 52 262 75 248 91 L278 81 L257 103 C241 115 215 111 199 99 C182 87 175 68 164 33Z" fill="url(#blue)"/>
+<path d="M224 52 C234 52 242 60 242 70 C242 80 234 88 224 88 C214 88 206 80 206 70 C206 60 214 52 224 52Z" fill="#e8f7ff"/>
+<circle cx="230" cy="69" r="5" fill="#12345b"/><path d="M248 70 L278 79 L246 85Z" fill="#8eea9c"/>
+<path d="M75 151 C112 104 166 96 218 105 C195 146 157 180 112 186 C91 188 73 174 75 151Z" fill="url(#green)"/>
+<path d="M91 158 C132 142 171 128 212 111 M139 174 L157 126 M176 151 L190 117" stroke="#e1fff0" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+<text x="340" y="126" font-family="Arial,sans-serif" font-size="72" font-weight="700" fill="#1684d2">Lin</text><text x="452" y="126" font-family="Arial,sans-serif" font-size="72" font-weight="700" fill="#39cf68">Mint</text>
+<text x="344" y="166" font-family="Arial,sans-serif" font-size="18" letter-spacing="3" fill="#cbd3dc">FRESH. OPEN. STABLE.</text>
+</svg>
