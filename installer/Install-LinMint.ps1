@@ -28,6 +28,18 @@ if ($needsRestart) {
   Write-Warning 'Windows features were enabled. Restart Windows, then run LinMint-Setup.exe again.'
   exit 3010
 }
+# Windows 10 19041 commonly needs the separate WSL 2 kernel MSI.
+$kernelCheck = & wsl.exe --set-default-version 2 2>&1
+if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Installing the Microsoft WSL 2 kernel update...'
+    $KernelMsi = Join-Path $env:TEMP 'wsl_update_x64.msi'
+    Invoke-WebRequest -Uri 'https://wslstorestorage.blob.core.windows.net/wslblob/wsl_update_x64.msi' -OutFile $KernelMsi
+    $msi = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', $KernelMsi, '/qn', '/norestart') -Wait -PassThru
+    if ($msi.ExitCode -notin @(0, 3010)) { throw "WSL 2 kernel installer failed with code $($msi.ExitCode)." }
+    $kernelCheck = & wsl.exe --set-default-version 2 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "WSL 2 is not ready. Restart Windows and try again. Details: $kernelCheck" }
+}
+
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
 if (-not (Test-Path $Archive)) {
   Write-Host 'Downloading the LinMint minimal Debian root filesystem...'
