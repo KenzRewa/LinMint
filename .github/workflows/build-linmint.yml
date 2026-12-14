@@ -6,7 +6,6 @@ on:
     branches: [main]
     paths:
       - 'installer/**'
-      - '.github/workflows/build-linmint.yml'
       - 'README.md'
   workflow_dispatch:
 
@@ -98,9 +97,12 @@ jobs:
           path: dist/LinMint-Setup.exe
           if-no-files-found: error
       - name: Publish GitHub Release assets
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && 'v0.1.0' || github.ref_name }}
+          target_commitish: main
+          overwrite_files: true
           files: |
             dist/LinMint-Setup.exe
             dist/LinMint-rootfs-amd64.tar.gz
