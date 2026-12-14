@@ -18,9 +18,6 @@ jobs:
     name: Build minimal Debian root filesystem
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
       - name: Build root filesystem
         run: |
           sudo apt-get update
@@ -70,13 +67,17 @@ jobs:
     needs: rootfs
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
       - uses: actions/download-artifact@v4
         with:
           name: LinMint-rootfs
           path: dist
+      - name: Download installer source from this ref
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path installer | Out-Null
+          $ref = $env:GITHUB_REF_NAME
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KenzRewa/LinMint/$ref/installer/Install-LinMint.ps1" -OutFile "installer/Install-LinMint.ps1"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KenzRewa/LinMint/$ref/installer/LinMint.iss" -OutFile "installer/LinMint.iss"
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Validate PowerShell and compile installer
