@@ -38,7 +38,7 @@ Install developer tools when needed:
 
 ```bash
 sudo apt update
-sudo apt install python3 python3-pip python3-venv nodejs npm openjdk-17-jdk build-essential git curl wget nano
+sudo apt install python3 python3-pip python3-venv nodejs npm default-jdk build-essential git curl wget nano
 ```
 
 ## Windows 10 build 19041 notes
