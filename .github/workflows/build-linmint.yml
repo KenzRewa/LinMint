@@ -18,6 +18,7 @@ jobs:
     name: Build Debian root filesystem and WSL package
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Build root filesystem
         run: |
           sudo apt-get update
@@ -30,18 +31,7 @@ jobs:
           [user]
           default=root
           EOF
-          sudo tee rootfs/etc/wsl-distribution.conf >/dev/null <<'EOF'
-          [oobe]
-          command = /usr/local/sbin/linmint-first-run
-          defaultUid = 1000
-          defaultName = LinMint
-
-          [shortcut]
-          enabled = true
-
-          [windowsterminal]
-          enabled = true
-          EOF
+          sudo install -m 644 wsl/wsl-distribution.conf rootfs/etc/wsl-distribution.conf
           sudo tee rootfs/usr/local/sbin/linmint-first-run >/dev/null <<'EOF'
           #!/bin/bash
           set -e
