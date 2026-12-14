@@ -19,7 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Build root filesystem
+        shell: bash
         run: |
+          set -euxo pipefail
           sudo apt-get update
           sudo apt-get install -y debootstrap
           sudo debootstrap --arch=amd64 --variant=minbase stable rootfs http://deb.debian.org/debian
@@ -30,9 +32,8 @@ jobs:
           [user]
           default=root
           EOF
-          curl -fsSL "https://raw.githubusercontent.com/KenzRewa/LinMint/main/wsl/wsl-distribution.conf" -o rootfs/etc/wsl-distribution.conf
-          sudo chown root:root rootfs/etc/wsl-distribution.conf
-          sudo chmod 644 rootfs/etc/wsl-distribution.conf
+          curl -fsSL "https://raw.githubusercontent.com/KenzRewa/LinMint/main/wsl/wsl-distribution.conf" -o /tmp/linmint-wsl-distribution.conf
+          sudo install -o root -g root -m 0644 /tmp/linmint-wsl-distribution.conf rootfs/etc/wsl-distribution.conf
           sudo tee rootfs/usr/local/sbin/linmint-first-run >/dev/null <<'EOF'
           #!/bin/bash
           set -e
@@ -63,6 +64,10 @@ jobs:
           sudo chmod 644 rootfs/etc/wsl.conf rootfs/etc/wsl-distribution.conf
           sudo tar --numeric-owner -czf LinMint-rootfs-amd64.tar.gz -C rootfs .
           sudo tar --numeric-owner -cf LinMint.wsl -C rootfs .
+          sudo chmod 644 LinMint-rootfs-amd64.tar.gz LinMint.wsl
+          ls -lh LinMint.wsl LinMint-rootfs-amd64.tar.gz
+          tar -tf LinMint.wsl | grep -Fx './etc/wsl-distribution.conf'
+          tar -tf LinMint.wsl | grep -Fx './usr/local/sbin/linmint-first-run'
       - uses: actions/upload-artifact@v4
         with:
           name: LinMint-WSL-Package
