@@ -1,24 +1,32 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-REPO_URL="https://github.com/KenzRewa/LinMint.git"
-INSTALL_DIR="${HOME}/.local/share/linmint"
-BIN_DIR="${HOME}/.local/bin"
-mkdir -p "$INSTALL_DIR" "$BIN_DIR"
-if command -v curl >/dev/null 2>&1; then
-  curl -fsSL "https://raw.githubusercontent.com/KenzRewa/LinMint/main/linmint" -o "$INSTALL_DIR/linmint"
-elif command -v wget >/dev/null 2>&1; then
-  wget -qO "$INSTALL_DIR/linmint" "https://raw.githubusercontent.com/KenzRewa/LinMint/main/linmint"
-else
-  echo "Install curl or wget first: sudo apt-get update && sudo apt-get install -y curl" >&2
+
+if ! command -v apt-get >/dev/null 2>&1; then
+  echo "This installer currently supports Ubuntu/Debian WSL only." >&2
   exit 1
 fi
-chmod 0755 "$INSTALL_DIR/linmint"
-ln -sfn "$INSTALL_DIR/linmint" "$BIN_DIR/linmint"
-PROFILE_LINE='export PATH="$HOME/.local/bin:$PATH"'
-for profile in "$HOME/.bashrc" "$HOME/.profile"; do
-  touch "$profile"
-  grep -Fqx "$PROFILE_LINE" "$profile" || printf '\n%s\n' "$PROFILE_LINE" >> "$profile"
-done
-export PATH="$BIN_DIR:$PATH"
-echo "LinMint installed. Open a new shell or run: source ~/.bashrc"
-linmint help
+
+echo "Updating Ubuntu packages..."
+sudo apt-get update
+
+echo "Installing Python, Java, C/C++, Node.js and common developer tools..."
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+  python3 python3-pip python3-venv python-is-python3 \
+  openjdk-17-jdk \
+  build-essential gcc g++ make cmake pkg-config \
+  nodejs npm \
+  git curl wget ca-certificates unzip zip nano
+
+echo
+echo "Installed tool versions:"
+python3 --version
+python3 -m pip --version || true
+java -version
+javac -version
+gcc --version | head -n 1
+g++ --version | head -n 1
+node --version
+npm --version
+echo
+echo "LinMint developer environment is ready."
+echo "Use standard commands: python, python3, pip, java, javac, gcc, g++, make, cmake, node, npm."
