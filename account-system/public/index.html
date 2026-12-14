@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LinMint Account</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main class="shell">
+ <header><div class="logo">L<span>M</span></div><div><b>LinMint</b><small>Fresh. Open. Stable.</small></div><span class="local">LOCAL ACCOUNT</span></header>
+ <section class="hero"><p class="eyebrow">LINMINT IDENTITY</p><h1>Satu akun.<br><em>Workspace milikmu.</em></h1><p class="sub">Buat akun lokal untuk mengaktifkan sesi terminal LinMint di perangkat ini.</p></section>
+ <section class="panel">
+  <nav><button class="tab active" data-mode="register">Daftar</button><button class="tab" data-mode="login">Login Web</button></nav>
+  <form id="account-form">
+   <label>Username<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_-]+" autocomplete="username" required placeholder="contoh: kenz"></label>
+   <label id="email-wrap">Email<input name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
+   <label>Password<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="Minimal 10 karakter"></label>
+   <button class="submit" type="submit" id="submit">BUAT AKUN</button>
+   <p id="message" role="status"></p>
+  </form>
+ </section>
+ <footer>Data disimpan lokal di komputer ini · Server hanya menerima koneksi localhost</footer>
+</main><script src="/app.js"></script>
+</body></html>
