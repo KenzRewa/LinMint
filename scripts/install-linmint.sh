@@ -9,7 +9,7 @@ sudo apt-get update
 echo "Installing optional developer tools..."
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
   python3 python3-pip python3-venv \
-  openjdk-17-jdk-headless \
+  default-jdk \
   build-essential gcc g++ make cmake pkg-config \
   nodejs npm git curl wget ca-certificates unzip zip nano
 echo
