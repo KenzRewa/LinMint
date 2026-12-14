@@ -23,7 +23,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y debootstrap
-          sudo debootstrap --arch=amd64 --variant=minbase stable rootfs https://deb.debian.org/debian
+          sudo debootstrap --arch=amd64 --variant=minbase stable rootfs http://deb.debian.org/debian
           sudo mkdir -p rootfs/usr/local/sbin rootfs/etc
           sudo tee rootfs/etc/wsl.conf >/dev/null <<'EOF'
           [boot]
@@ -34,8 +34,8 @@ jobs:
           sudo tee rootfs/usr/local/sbin/linmint-first-run >/dev/null <<'EOF'
           #!/bin/bash
           set -e
-          if id linmint >/dev/null 2>&1; then
-            echo "LinMint user already exists."
+          if [ -f /var/lib/linmint/first-run-done ]; then
+            echo "LinMint first-run setup already completed."
           else
             echo "Create your LinMint Linux user."
             read -r -p "New username: " LM_USER
@@ -48,6 +48,8 @@ jobs:
             adduser --gecos "" "$LM_USER"
             usermod -aG sudo "$LM_USER"
             sed -i "s/^default=root/default=$LM_USER/" /etc/wsl.conf
+            mkdir -p /var/lib/linmint
+            touch /var/lib/linmint/first-run-done
           fi
           echo
           echo "LinMint base is ready. Install optional developer tools with:"
