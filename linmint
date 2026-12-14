@@ -69,10 +69,37 @@ case "${1:-help}" in
         : "${LINMINT_AI_BASE_URL:?Set LINMINT_AI_BASE_URL first}"
         : "${LINMINT_AI_API_KEY:?Set LINMINT_AI_API_KEY first}"
         : "${LINMINT_AI_MODEL:?Set LINMINT_AI_MODEL first}"
-        command -v curl >/dev/null || { echo "curl is required."; exit 1; }
-        echo "Cloud endpoint configured: $LINMINT_AI_BASE_URL"
-        echo "Model: $LINMINT_AI_MODEL"
-        echo "Use your provider's client or API documentation; LinMint does not transmit prompts automatically."
+        shift 2
+        prompt="$*"
+        [ -n "$prompt" ] || { echo 'Usage: linmint ai cloud "your prompt"'; exit 2; }
+        command -v python3 >/dev/null || { echo "Install python3 first: sudo apt-get install python3"; exit 1; }
+        LINMINT_PROMPT="$prompt" python3 - <<'PY'
+import json, os, sys, urllib.request, urllib.error
+base = os.environ["LINMINT_AI_BASE_URL"].rstrip("/")
+url = base if base.endswith("/chat/completions") else base + "/chat/completions"
+payload = {
+    "model": os.environ["LINMINT_AI_MODEL"],
+    "messages": [{"role": "user", "content": os.environ["LINMINT_PROMPT"]}],
+    "stream": False,
+}
+req = urllib.request.Request(
+    url, data=json.dumps(payload).encode(),
+    headers={"Authorization": "Bearer " + os.environ["LINMINT_AI_API_KEY"],
+             "Content-Type": "application/json"},
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req, timeout=120) as response:
+        data = json.load(response)
+    print(data["choices"][0]["message"]["content"])
+except urllib.error.HTTPError as exc:
+    print("Cloud AI HTTP error:", exc.code, file=sys.stderr)
+    print(exc.read().decode(errors="replace")[:2000], file=sys.stderr)
+    sys.exit(1)
+except Exception as exc:
+    print("Cloud AI request failed:", exc, file=sys.stderr)
+    sys.exit(1)
+PY
         ;;
       *) echo "Unknown AI subcommand: $2" >&2; exit 2 ;;
     esac
