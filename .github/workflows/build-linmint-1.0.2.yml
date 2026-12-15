@@ -22,7 +22,7 @@ jobs:
       - name: Install host build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cpio file unzip rsync bc wget curl python3 perl git libncurses-dev
+          sudo apt-get install -y build-essential cpio file unzip rsync bc wget curl python3 perl git libncurses-dev fakeroot
       - name: Download and build pinned Buildroot
         shell: bash
         run: |
