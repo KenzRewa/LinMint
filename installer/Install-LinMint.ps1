@@ -10,7 +10,7 @@ function Require-ExitCode([string]$Step) { if ($LASTEXITCODE -ne 0) { throw "$St
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'LinMint requires 64-bit Windows.' }
 $build = [Environment]::OSVersion.Version.Build
 if ($build -lt 19041) { throw "LinMint requires Windows 10 build 19041 or newer. Detected build: $build" }
-Write-Host 'Linux Milyzer Thunder — LinMint Setup' -ForegroundColor Green
+Write-Host 'LinMint 1.0.0 — Linux Milyzer Thunder' -ForegroundColor Green
 $wslFeature = Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux
 $vmFeature = Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform
 $needsRestart = $false
@@ -25,10 +25,9 @@ if ($vmFeature.State -ne 'Enabled') {
   $needsRestart = $true
 }
 if ($needsRestart) {
-  Write-Warning 'Windows features were enabled. Restart Windows, then run LinMint-Setup.exe again.'
+  Write-Warning 'Windows features were enabled. Restart Windows, then run LinMint-1.0.0.exe again.'
   exit 3010
 }
-# Windows 10 19041 commonly needs the separate WSL 2 kernel MSI.
 $kernelCheck = & wsl.exe --set-default-version 2 2>&1
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'Installing the Microsoft WSL 2 kernel update...'
@@ -39,27 +38,22 @@ if ($LASTEXITCODE -ne 0) {
     $kernelCheck = & wsl.exe --set-default-version 2 2>&1
     if ($LASTEXITCODE -ne 0) { throw "WSL 2 is not ready. Restart Windows and try again. Details: $kernelCheck" }
 }
-
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
 if (-not (Test-Path $Archive)) {
-  Write-Host 'Downloading the LinMint minimal Debian root filesystem...'
+  Write-Host 'Downloading the LinMint Debian root filesystem...'
   Invoke-WebRequest -Uri $RootfsUrl -OutFile $Archive
 }
-if ((Get-Item $Archive).Length -lt 5MB) { throw 'Downloaded root filesystem is unexpectedly small. Check the GitHub Release asset.' }
+if ((Get-Item $Archive).Length -lt 5MB) { throw 'Downloaded Debian root filesystem is unexpectedly small.' }
 $registered = @(& wsl.exe --list --quiet 2>$null | ForEach-Object { ([string]$_).Replace([string][char]0,'').Trim() })
 if ($LASTEXITCODE -eq 0 -and ($registered -contains $AppName)) {
-  Write-Host 'LinMint is already registered. Existing data was not changed.'
-  Write-Host 'Launch with: wsl -d LinMint' -ForegroundColor Cyan
+  Write-Host 'LinMint is already installed. Existing Linux data was preserved.' -ForegroundColor Yellow
   exit 0
 }
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Write-Host 'Importing LinMint as a WSL 2 distribution...'
+Write-Host 'Installing LinMint as a WSL 2 Debian distribution...'
 & wsl.exe --import $AppName $InstallDir $Archive --version 2
-if ($LASTEXITCODE -ne 0) {
-  Write-Warning 'WSL 2 import failed. On Windows 10 build 19041, install/update the WSL 2 kernel, restart Windows, and run this installer again.'
-  throw 'Could not import LinMint.'
-}
-Write-Host 'Starting LinMint first-run setup...' -ForegroundColor Green
+Require-ExitCode 'WSL 2 import'
+Write-Host 'First launch setup: create your Linux username and password.' -ForegroundColor Green
 & wsl.exe -d $AppName -u root -- /usr/local/sbin/linmint-first-run
 Require-ExitCode 'LinMint first-run setup'
-Write-Host 'LinMint is installed. Launch with: wsl -d LinMint' -ForegroundColor Green
+Write-Host 'LinMint 1.0.0 is ready. Open LinMint from the Start menu.' -ForegroundColor Green
