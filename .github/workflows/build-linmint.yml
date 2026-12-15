@@ -1,4 +1,4 @@
-name: Build and publish LinMint
+name: Build and publish LinMint 1.0.0
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
     name: Build Debian root filesystem and WSL package
     runs-on: ubuntu-latest
     steps:
-      - name: Build root filesystem
+      - name: Build Debian-based LinMint root filesystem
         shell: bash
         run: |
           set -euxo pipefail
@@ -38,26 +38,27 @@ jobs:
           #!/bin/bash
           set -e
           if [ -f /var/lib/linmint/first-run-done ]; then
-            echo "LinMint first-run setup already completed."
+            echo "LinMint setup already completed."
             exit 0
           fi
-          echo "Linux Milyzer Thunder — LinMint first-run setup"
-          echo "Create your default Linux user."
+          echo "LinMint 1.0.0 — Linux Milyzer Thunder"
+          echo "Debian base: create your Linux username."
           read -r -p "New username: " LM_USER
           if [[ ! "$LM_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
             echo "Invalid username. Use lowercase letters, digits, underscore or hyphen." >&2
             exit 1
           fi
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y sudo adduser ca-certificates
+          DEBIAN_FRONTEND=noninteractive apt-get install -y sudo adduser ca-certificates bash-completion man-db manpages less nano vim-tiny procps iproute2 iputils-ping dnsutils curl wget git build-essential python3 python3-venv python3-pip unzip zip file rsync tree openssh-client net-tools
           adduser --uid 1000 --gecos "" "$LM_USER"
           usermod -aG sudo "$LM_USER"
           sed -i "s/^default=root/default=$LM_USER/" /etc/wsl.conf
           mkdir -p /var/lib/linmint
           touch /var/lib/linmint/first-run-done
           echo
-          echo "LinMint base is ready. Optional developer tools:"
-          echo "sudo apt update && sudo apt install python3 python3-pip python3-venv nodejs npm default-jdk build-essential git curl wget nano"
+          echo "LinMint Debian environment is ready."
+          echo "Install more Debian packages with: sudo apt update && sudo apt install <package>"
+          echo "Optional developer stack: sudo apt install nodejs npm default-jdk"
           EOF
           sudo chmod 755 rootfs/usr/local/sbin/linmint-first-run
           sudo chown root:root rootfs/etc/wsl.conf rootfs/etc/wsl-distribution.conf rootfs/usr/local/sbin/linmint-first-run
@@ -77,7 +78,7 @@ jobs:
           if-no-files-found: error
 
   windows-installer:
-    name: Compile Windows EXE
+    name: Build LinMint 1.0.0 Windows application
     needs: rootfs
     runs-on: windows-latest
     steps:
@@ -85,41 +86,48 @@ jobs:
         with:
           name: LinMint-WSL-Package
           path: dist
-      - name: Download installer source from this ref
+      - name: Download installer source and decode LinMint icon
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path installer | Out-Null
           $ref = $env:GITHUB_REF_NAME
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KenzRewa/LinMint/$ref/installer/Install-LinMint.ps1" -OutFile "installer/Install-LinMint.ps1"
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KenzRewa/LinMint/$ref/installer/LinMint.iss" -OutFile "installer/LinMint.iss"
+          foreach ($file in @('Install-LinMint.ps1','Launch-LinMint.ps1','LinMint.iss','linmint.ico.b64')) {
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KenzRewa/LinMint/$ref/installer/$file" -OutFile "installer/$file"
+          }
+          $iconText = (Get-Content 'installer/linmint.ico.b64' -Raw).Trim()
+          [IO.File]::WriteAllBytes((Join-Path (Get-Location) 'installer/linmint.ico'), [Convert]::FromBase64String($iconText))
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
-      - name: Validate PowerShell and compile installer
+      - name: Validate scripts and compile installer
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'installer/Install-LinMint.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count -gt 0) { $errors | Format-List; exit 1 }
+          foreach ($file in @('installer/Install-LinMint.ps1','installer/Launch-LinMint.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { $errors | Format-List; exit 1 }
+          }
+          if ((Get-Item 'installer/linmint.ico').Length -lt 500) { throw 'LinMint icon file is invalid.' }
           $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
           $compiler = Join-Path $programFilesX86 'Inno Setup 6\ISCC.exe'
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
           & $compiler "installer/LinMint.iss"
-          if ($LASTEXITCODE -ne 0) { throw "Inno Setup build failed." }
+          if ($LASTEXITCODE -ne 0) { throw "LinMint installer build failed." }
+          if (!(Test-Path 'dist/LinMint-1.0.0.exe')) { throw 'Expected LinMint-1.0.0.exe was not produced.' }
       - uses: actions/upload-artifact@v4
         with:
-          name: LinMint-Windows-Installer
-          path: dist/LinMint-Setup.exe
+          name: LinMint-1.0.0-Windows
+          path: dist/LinMint-1.0.0.exe
           if-no-files-found: error
       - name: Publish GitHub Release assets
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && 'v0.1.0' || github.ref_name }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
           target_commitish: main
           overwrite_files: true
           files: |
-            dist/LinMint-Setup.exe
+            dist/LinMint-1.0.0.exe
             dist/LinMint-rootfs-amd64.tar.gz
             dist/LinMint.wsl
           generate_release_notes: true
