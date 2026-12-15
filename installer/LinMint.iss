@@ -1,20 +1,20 @@
 #define AppName "LinMint"
-#define AppVersion "1.0.1"
+#define AppVersion "1.0.2"
 
 [Setup]
 AppId={{9E4D0C9B-6B1A-4E31-9B5C-0D4E61B3F1A2}
 AppName={#AppName}
 AppVerName={#AppName} {#AppVersion}
 AppVersion={#AppVersion}
-VersionInfoVersion=1.0.1.0
+VersionInfoVersion=1.0.2.0
 VersionInfoDescription=LinMint Linux Milyzer Thunder
 VersionInfoProductName=LinMint
-VersionInfoProductVersion=1.0.1
+VersionInfoProductVersion=1.0.2
 AppPublisher=KenzRewa
 DefaultDirName={autopf}\LinMint
 DefaultGroupName=LinMint
 OutputDir=..\dist
-OutputBaseFilename=LinMint-1.0.1
+OutputBaseFilename=LinMint-1.0.2
 SetupIconFile=linmint.ico
 UninstallDisplayIcon={app}\linmint.ico
 Compression=lzma2/ultra64
@@ -36,4 +36,4 @@ Source: "..\dist\LinMint-rootfs-amd64.tar.gz"; DestDir: "{app}"; Flags: ignoreve
 Name: "{group}\LinMint"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Launch-LinMint.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\linmint.ico"
 
 [Run]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-LinMint.ps1"""; Description: "Install LinMint Debian environment"; Flags: postinstall waituntilterminated
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-LinMint.ps1"""; Description: "Install LinMint 1.0.2"; Flags: postinstall waituntilterminated
