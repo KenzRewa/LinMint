@@ -1,0 +1,4 @@
+#!/bin/sh
+[ -d /proc ] || mount -t proc proc /proc 2>/dev/null || true
+[ -d /sys ] || mount -t sysfs sysfs /sys 2>/dev/null || true
+exit 0
