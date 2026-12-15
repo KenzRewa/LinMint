@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+DONE=/var/lib/linmint/first-run-done
+mkdir -p /var/lib/linmint
+if [ -f "$DONE" ]; then
+  echo "LinMint setup already completed."
+  exit 0
+fi
+echo "=========================================="
+echo " LinMint 1.0.2 - Linux Milyzer Thunder"
+echo " First-run user setup"
+echo "=========================================="
+while true; do
+  read -r -p "Create Linux username: " LM_USER
+  if [[ "$LM_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && [ "$LM_USER" != root ]; then
+    if ! id "$LM_USER" >/dev/null 2>&1; then break; fi
+  fi
+  echo "Invalid or existing username. Use lowercase letters/numbers/_/-."
+done
+adduser -D -u 1000 -s /bin/bash "$LM_USER"
+echo "Set password for $LM_USER:"
+passwd "$LM_USER"
+if command -v addgroup >/dev/null 2>&1; then
+  addgroup "$LM_USER" wheel 2>/dev/null || true
+fi
+if [ -f /etc/sudoers ] && command -v visudo >/dev/null 2>&1; then
+  echo '%wheel ALL=(ALL:ALL) ALL' >> /etc/sudoers
+fi
+sed -i "s/^default=root/default=$LM_USER/" /etc/wsl.conf
+sed -i 's/^defaultUid = 0/defaultUid = 1000/' /etc/wsl-distribution.conf
+touch "$DONE"
+echo
+echo "LinMint base system is ready."
+echo "This image is a minimal custom Linux userspace built with Buildroot."
+echo "Package installation is not yet provided by an apt-like package manager."
+echo "Use Node/Python/Git/Nginx if present in this build; check with --version."
