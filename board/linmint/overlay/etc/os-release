@@ -1,0 +1,9 @@
+NAME="LinMint"
+PRETTY_NAME="LinMint 1.0.2 (Linux Milyzer Thunder)"
+ID=linmint
+ID_LIKE=""
+VERSION="1.0.2"
+VERSION_ID="1.0.2"
+VERSION_CODENAME=thunder
+HOME_URL="https://github.com/KenzRewa/LinMint"
+BUG_REPORT_URL="https://github.com/KenzRewa/LinMint/issues"
