@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: feature/1.0.2-custom-linux
       - name: Install host build dependencies
         run: |
           sudo apt-get update
