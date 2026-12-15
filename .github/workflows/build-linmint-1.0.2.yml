@@ -18,9 +18,14 @@ jobs:
   build-rootfs:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: feature/1.0.2-custom-linux
+      - name: Download source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL "https://codeload.github.com/KenzRewa/LinMint/zip/refs/heads/feature/1.0.2-custom-linux" -o /tmp/linmint-source.zip
+          mkdir -p /tmp/linmint-source
+          unzip -q /tmp/linmint-source.zip -d /tmp/linmint-source
+          cp -a /tmp/linmint-source/LinMint-feature-1.0.2-custom-linux/. "$GITHUB_WORKSPACE/"
       - name: Install host build dependencies
         run: |
           sudo apt-get update
@@ -54,9 +59,15 @@ jobs:
     needs: build-rootfs
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: feature/1.0.2-custom-linux
+      - name: Download source archive
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:TEMP 'linmint-source.zip'
+          $extract = Join-Path $env:TEMP 'linmint-source'
+          Invoke-WebRequest 'https://codeload.github.com/KenzRewa/LinMint/zip/refs/heads/feature/1.0.2-custom-linux' -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract -Force
+          $source = Join-Path $extract 'LinMint-feature-1.0.2-custom-linux'
+          Copy-Item (Join-Path $source '*') $env:GITHUB_WORKSPACE -Recurse -Force
       - uses: actions/download-artifact@v4
         with:
           name: LinMint-1.0.2-rootfs
