@@ -1,0 +1,79 @@
+name: Build LinMint 1.0.2 (independent Buildroot rootfs)
+
+on:
+  push:
+    branches: [feature/1.0.2-custom-linux]
+    paths:
+      - 'buildroot/**'
+      - 'board/**'
+      - 'scripts/**'
+      - 'installer/**'
+      - '.github/workflows/build-linmint-1.0.2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-rootfs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cpio file unzip rsync bc wget curl python3 perl git libncurses-dev
+      - name: Download and build pinned Buildroot
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=2026.11
+          curl -fL "https://buildroot.org/downloads/buildroot-${VERSION}.tar.xz" -o /tmp/buildroot.tar.xz
+          mkdir /tmp/buildroot
+          tar -xJf /tmp/buildroot.tar.xz --strip-components=1 -C /tmp/buildroot
+          cp buildroot/linmint_x86_64_defconfig /tmp/buildroot/linmint_defconfig
+          cp -a board /tmp/buildroot/board
+          make -C /tmp/buildroot defconfig BR2_DEFCONFIG=/tmp/buildroot/linmint_defconfig
+          make -C /tmp/buildroot olddefconfig
+          make -C /tmp/buildroot -j2
+          bash scripts/validate-rootfs.sh /tmp/buildroot/output/target
+          mkdir -p dist
+          fakeroot tar --numeric-owner --sort=name --mtime='UTC 2026-01-01' --owner=0 --group=0 -czf dist/LinMint-rootfs-amd64.tar.gz -C /tmp/buildroot/output/target .
+          test -s dist/LinMint-rootfs-amd64.tar.gz
+          tar -tzf dist/LinMint-rootfs-amd64.tar.gz | grep -F 'etc/wsl-distribution.conf'
+          ls -lh dist/LinMint-rootfs-amd64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinMint-1.0.2-rootfs
+          path: dist/LinMint-rootfs-amd64.tar.gz
+          if-no-files-found: error
+
+  windows-installer:
+    needs: build-rootfs
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: LinMint-1.0.2-rootfs
+          path: dist
+      - name: Build EXE installer
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $compiler = Join-Path $programFilesX86 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'installer/Install-LinMint.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | Format-List; throw 'PowerShell syntax validation failed.' }
+          if ((Get-Item 'dist/LinMint-rootfs-amd64.tar.gz').Length -lt 1MB) { throw 'Rootfs archive missing or too small.' }
+          & $compiler 'installer/LinMint.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+          if (!(Test-Path 'dist/LinMint-1.0.2.exe')) { throw 'Installer output missing.' }
+          Get-FileHash 'dist/LinMint-1.0.2.exe' -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinMint-1.0.2-Windows-Installer
+          path: dist/LinMint-1.0.2.exe
+          if-no-files-found: error
